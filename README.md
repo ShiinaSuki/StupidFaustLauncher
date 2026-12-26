@@ -10,7 +10,7 @@
 
 基于 [FaustLauncher](https://github.com/f0lkskill/FaustLauncher) 的 Windows 桌面分支。GPUI 渲染主窗口，Python 保留原有启动流程。
 
-[下载 GPUI 版](https://github.com/ShiinaSuki/StupidFaustLauncher/releases) · [桌面版说明](desktop/README.md) · [更新记录](CHANGELOG.md)
+[下载 Windows x64 版](https://github.com/ShiinaSuki/StupidFaustLauncher/releases/latest) · [桌面版说明](desktop/README.md) · [更新记录](CHANGELOG.md)
 
 [![版本](https://img.shields.io/github/v/release/ShiinaSuki/StupidFaustLauncher?style=flat-square&label=%E7%89%88%E6%9C%AC&color=6366f1&labelColor=2b2f3a&logo=github&include_prereleases)](https://github.com/ShiinaSuki/StupidFaustLauncher/releases)
 [![平台](https://img.shields.io/static/v1?style=flat-square&label=%E5%B9%B3%E5%8F%B0&message=Windows%2010%20%7C%2011&color=9ca3af&labelColor=2b2f3a&logo=windows&logoColor=white)](#quickstart)
@@ -20,6 +20,10 @@
 [核心能力](#features) · [快速开始](#quickstart) · [界面预览](#preview) · [工作原理](#how) · [源码与构建](#dev) · [常见问题](#faq)
 
 </div>
+
+<p align="center">
+  <img src="previews/native/home.png" alt="FaustLauncher GPUI 主页" width="940">
+</p>
 
 ---
 
@@ -73,18 +77,13 @@
 
 ## 界面预览
 
-<details>
-<summary>查看原版界面</summary>
-
-| 主界面 | 插件与 Mod 管理 | 社区下载中心 |
-|:---:|:---:|:---:|
-| <img src="previews/preview_1.png" alt="主界面" width="100%"> | <img src="previews/preview_2.png" alt="插件与 Mod 管理" width="100%"> | <img src="previews/preview_3.png" alt="社区下载中心" width="100%"> |
-
-| 关于界面 | 个性化设置 | 工具组 |
-|:---:|:---:|:---:|
-| <img src="previews/preview_4.png" alt="关于界面" width="100%"> | <img src="previews/preview_5.png" alt="个性化设置" width="100%"> | <img src="previews/preview_6.png" alt="工具组" width="100%"> |
-
-</details>
+| 下载中心 | 筛选与分页 |
+| :---: | :---: |
+| ![资源图标、作者和下载量](previews/native/catalog.png) | ![按安装状态和标签筛选](previews/native/filter.png) |
+| **角色与对话** | **全局搜索** |
+| ![原版角色与台词](previews/native/character.png) | ![用 Ctrl + K 搜索汉化选项](previews/native/search.png) |
+| **外观设置** | **实用工具** |
+| ![调整背景视差和角色出现频率](previews/native/appearance.png) | ![自定义汉化和字体等工具](previews/native/tools.png) |
 
 <a id="how"></a>
 
