@@ -37,7 +37,17 @@ if __name__ == "__main__" and "--addon-host" in sys.argv:
     raise SystemExit(0)
 
 
-from functions.base.startup.app_initializer import launch_app
+def launch_app():
+    if "--native-service" in sys.argv:
+        from functions.launcher.__main__ import main
+        return main()
+    from functions.launcher.entry import run_native
+    result = run_native(_project_root(), sys.argv[1:])
+    if result is not None:
+        return result
+    from functions.base.startup.app_initializer import launch_app as legacy
+    return legacy()
+
 
 if __name__ == "__main__":
-    launch_app()
+    raise SystemExit(launch_app())

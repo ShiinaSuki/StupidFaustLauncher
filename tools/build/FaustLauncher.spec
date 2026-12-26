@@ -8,6 +8,9 @@ import os as _os, sys as _sys
 #   而且不报错）。所以这里统一先算出仓库根，下面所有源路径都用绝对路径，
 #   顺带让打包不再依赖当前工作目录（以前要靠 build.py 先 chdir 到根）。
 _ROOT = _os.path.abspath(_os.path.join(SPECPATH, '..', '..'))
+# The native UI starts this console-enabled worker with private pipes and CREATE_NO_WINDOW.
+_NATIVE = _os.environ.get("FAUST_BUILD_SERVICE") == "1"
+_NAME = 'FaustService' if _NATIVE else 'FaustLauncher'
 
 if SPECPATH not in _sys.path:
     _sys.path.insert(0, SPECPATH)
@@ -55,11 +58,17 @@ except Exception:
 # 注意: 目录本身由 build.py 步骤 3.5 创建为空目录再入包 —— 没有这个目录, 皮肤就只能
 # 下载到 exe 同级目录, 装在 Program Files 时那里不可写, 表现为"构建出来的包找不到皮肤"。
 _SKIP_DIRS = {'app_skins'}
+if _NATIVE:
+    _SKIP_DIRS.update({'build_ui', '__pycache__', '.git'})
 _web_src_dir = _os.path.join(_ROOT, 'web')
 if _os.path.isdir(_web_src_dir):
     for _root, _dirs, _files in _os.walk(_web_src_dir):
         _dirs[:] = [_d for _d in _dirs if _d not in _SKIP_DIRS]
         for _f in _files:
+            if _NATIVE and _os.path.splitext(_f)[1].lower() not in {
+                '.html', '.css', '.js', '.svg', '.png', '.jpg', '.webp', '.woff2'
+            }:
+                continue
             _src = _os.path.join(_root, _f)
             _rel = _os.path.relpath(_root, _web_src_dir)
             _dest = 'web' if _rel == '.' else _os.path.join('web', _rel)
@@ -93,8 +102,7 @@ except Exception:
     pass
 
 _web_hidden += ['webview', 'webview.platforms.winforms',
-                'clr_loader', 'clr_loader.ffi', 'clr_loader.pythonnet_core',
-                'pythonnet', 'pythonnet.initialize', 'pythonnet.runtime'] + _py_hidden
+                'clr_loader', 'clr_loader.ffi', 'clr_loader.netfx', 'pythonnet'] + _py_hidden
 _web_datas += _py_datas
 _web_binaries += _py_binaries
 
@@ -104,8 +112,15 @@ _web_data_dir = _os.path.join(_ROOT, 'cache', 'artifacts', 'build', 'web_config_
 _web_config_src = _os.path.join(_ROOT, 'config', 'web_config.json')
 _web_embedded = None
 try:
-    with open(_web_config_src, 'r', encoding='utf-8') as _f:
-        _web_cfg_text = _f.read()
+    if _NATIVE:
+        # Isolate the public bundle from both developer credentials and legacy build caches.
+        _web_data_dir = _os.path.join(_ROOT, '.local', 'native-build', 'public')
+        _web_cfg_text = _os.environ.get("FAUST_PUBLIC_CATALOG", "")
+        if not _web_cfg_text:
+            raise FileNotFoundError("offline native build")
+    else:
+        with open(_web_config_src, 'r', encoding='utf-8') as _f:
+            _web_cfg_text = _f.read()
     _os.makedirs(_web_data_dir, exist_ok=True)
     with open(_os.path.join(_web_data_dir, 'web_config_data.py'), 'w', encoding='utf-8') as _f:
         _f.write('# -*- coding: utf-8 -*-\n')
@@ -120,6 +135,16 @@ _workflow_dir = _os.path.join(_ROOT, 'tools', 'workflow')
 _pathex = [_workflow_dir]
 if _web_embedded:
     _pathex.append(_web_data_dir)
+
+# Only checked-in skin manifests and styles belong in the portable profile.
+# Keep downloaded themes, media and any local modifications out of the build.
+if _NATIVE:
+    for theme in ('faust', 'deepseek', 'naiwa'):
+        for filename in ('config.json', 'css/style.css', 'CREDITS.md'):
+            relative = _os.path.join('web', 'app_skins', theme, filename)
+            source = _os.path.join(_ROOT, relative)
+            if _os.path.isfile(source):
+                _datas.append((source, _os.path.dirname(relative)))
 
 a = Analysis(
     [_os.path.join(_ROOT, 'main.py')],
@@ -177,7 +202,7 @@ a = Analysis(
     hookspath=[],
     hooksconfig={},
     runtime_hooks=[],
-    excludes=[],
+    excludes=["web_config_data"] if _NATIVE and not _web_embedded else [],
     noarchive=False,
     optimize=0,
 )
@@ -188,20 +213,20 @@ exe = EXE(
     a.scripts,
     [],
     exclude_binaries=True,
-    name='FaustLauncher',
+    name=_NAME,
     version=_VERSION_FILE,
     debug=False,
     bootloader_ignore_signals=False,
     strip=False,
     # UPX 加壳会显著抬高杀软误报率（本仓库并未依赖 upx，这里显式关掉）
     upx=False,
-    console=False,
+    console=_NATIVE,
     disable_windowed_traceback=False,
     argv_emulation=False,
     target_arch=None,
     codesign_identity=None,
     entitlements_file=None,
-    icon=[_os.path.join(_ROOT, 'assets', 'images', 'icon', 'icon.ico')],
+    icon=None if _NATIVE else [_os.path.join(_ROOT, 'assets', 'images', 'icon', 'icon.ico')],
 )
 coll = COLLECT(
     exe,
@@ -210,5 +235,5 @@ coll = COLLECT(
     strip=False,
     # UPX 加壳会显著抬高杀软误报率（本仓库并未依赖 upx，这里显式关掉）
     upx=False,
-    name='FaustLauncher',
+    name=_NAME,
 )

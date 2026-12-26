@@ -1,0 +1,52 @@
+[package]
+name = "faust-launcher"
+version = "1.0.0-gpui.1"
+build = "desktop/build.rs"
+edition = "2024"
+publish = false
+license = "CC-BY-NC-SA-4.0"
+
+[[bin]]
+name = "faust-launcher"
+path = "desktop/main.rs"
+
+[features]
+preview = ["gpui/test-support", "gpui_platform/test-support"]
+
+[dependencies]
+anyhow = "1"
+chrono = { version = "0.4", default-features = false, features = ["clock"] }
+async-channel = "2"
+fastrand = "2"
+gpui = "=0.3.0"
+gpui_platform = "=0.3.0"
+gpui-component = "=1.1.0"
+image = { version = "0.25", default-features = false, features = ["png"] }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"
+
+[target.'cfg(windows)'.dependencies]
+raw-window-handle = "0.6"
+windows-sys = { version = "0.61", features = ["Win32_Foundation", "Win32_UI_WindowsAndMessaging", "Win32_Security", "Win32_System_Threading"] }
+
+[target.'cfg(windows)'.build-dependencies]
+embed-resource = "3.0"
+
+[profile.dev]
+debug = 0
+
+[profile.dev.package.gpui]
+opt-level = 1
+
+[profile.dev.package.taffy]
+opt-level = 1
+
+[profile.dev.package.image]
+opt-level = 3
+
+[profile.dev.package."png:0.18.1"]
+opt-level = 3
+
+[profile.release]
+lto = "thin"
+strip = "debuginfo"

@@ -4,13 +4,15 @@
 
 <img src="previews/readme/icon.png" alt="FaustLauncher 图标">
 
-# FaustLauncher
+# FaustLauncher GPUI
 
 **把《边狱巴士》启动前要做的事，收进一次点击。**
 
-汉化、美化、Mod、插件、社区资源、成就与账号，统一在一个启动器里完成。
+基于 [FaustLauncher](https://github.com/f0lkskill/FaustLauncher) 的 Windows 桌面分支。GPUI 渲染主窗口，Python 保留原有启动流程。
 
-[![版本](https://img.shields.io/github/v/release/f0lkskill/FaustLauncher?style=flat-square&label=%E7%89%88%E6%9C%AC&color=6366f1&labelColor=2b2f3a&logo=github&include_prereleases)](https://github.com/f0lkskill/FaustLauncher/releases)
+[下载 GPUI 版](https://github.com/ShiinaSuki/StupidFaustLauncher/releases) · [桌面版说明](desktop/README.md) · [更新记录](CHANGELOG.md)
+
+[![版本](https://img.shields.io/github/v/release/ShiinaSuki/StupidFaustLauncher?style=flat-square&label=%E7%89%88%E6%9C%AC&color=6366f1&labelColor=2b2f3a&logo=github&include_prereleases)](https://github.com/ShiinaSuki/StupidFaustLauncher/releases)
 [![平台](https://img.shields.io/static/v1?style=flat-square&label=%E5%B9%B3%E5%8F%B0&message=Windows%2010%20%7C%2011&color=9ca3af&labelColor=2b2f3a&logo=windows&logoColor=white)](#quickstart)
 [![许可证](https://img.shields.io/static/v1?style=flat-square&label=%E8%AE%B8%E5%8F%AF%E8%AF%81&message=CC%20BY-NC-SA%204.0&color=6366f1&labelColor=2b2f3a&logo=creativecommons&logoColor=white)](LICENSE)
 [![Stars](https://img.shields.io/github/stars/f0lkskill/FaustLauncher?style=social)](https://github.com/f0lkskill/FaustLauncher/stargazers)
@@ -18,10 +20,6 @@
 [核心能力](#features) · [快速开始](#quickstart) · [界面预览](#preview) · [工作原理](#how) · [源码与构建](#dev) · [常见问题](#faq)
 
 </div>
-
-<p align="center">
-  <img src="previews/preview_1.png" alt="FaustLauncher 主界面" width="760">
-</p>
 
 ---
 
@@ -64,20 +62,19 @@
 
 ## 快速开始
 
-1. 到 [Releases](https://github.com/f0lkskill/FaustLauncher/releases) 下载最新版，解压到**不需要管理员权限**的目录。
-2. 双击 `FaustLauncher.exe`。
-3. 在「设置」里把**游戏安装路径**指向 `LimbusCompany.exe` 所在目录。
-4. 回到主页点 **「启动游戏」**，等待流水线完成即可。
+1. 在 [GPUI Releases](https://github.com/ShiinaSuki/StupidFaustLauncher/releases) 下载 Windows x64 ZIP，完整解压到可写目录。
+2. 从托盘退出旧版 GPUI 客户端，打开新目录里的 `FaustLauncher.exe`。
+3. 在首页选择包含 `LimbusCompany.exe` 的安装目录，即可检查汉化或启动游戏。登录入口在侧栏底部。
+4. 用 `Ctrl + K` 快速搜索。下载中心每页 5 条，支持标签、安装状态和新发布筛选。旧版独立窗口可在「实用工具」中打开。
 
-> [!IMPORTANT]
-> 游戏路径必须指向 `LimbusCompany.exe` 所在的那一层目录。路径不对时启动器会停下来提示，不会去改别的文件。
-
-> [!TIP]
-> 启动器更新只替换运行时文件；`config`、`lang`、`mods`、`addons` 会留在原地。
+> 首次迁移请先保留旧目录。完整包内含原版角色图、台词与公开下载目录配置。第三方插件及其配套文件请按需迁移。只安装你信任的扩展。
 
 <a id="preview"></a>
 
 ## 界面预览
+
+<details>
+<summary>查看原版界面</summary>
 
 | 主界面 | 插件与 Mod 管理 | 社区下载中心 |
 |:---:|:---:|:---:|
@@ -86,6 +83,8 @@
 | 关于界面 | 个性化设置 | 工具组 |
 |:---:|:---:|:---:|
 | <img src="previews/preview_4.png" alt="关于界面" width="100%"> | <img src="previews/preview_5.png" alt="个性化设置" width="100%"> | <img src="previews/preview_6.png" alt="工具组" width="100%"> |
+
+</details>
 
 <a id="how"></a>
 
@@ -111,25 +110,19 @@
 
 ## 源码与构建
 
-```bash
-git clone https://github.com/f0lkskill/FaustLauncher.git
-cd FaustLauncher
-pip install -r requirements.txt
+安装 Git LFS、Rustup、Visual Studio C++ 构建工具、Windows SDK 和 Python 3.13。在 PowerShell 中运行以下命令。
 
-# 图标 / 音效 / 背景 / 皮肤图片不在仓库里，先拉一次素材
-tools\run\assets.bat fetch
-
-python main.py            # 默认 Web UI
-python main.py --debug    # 调试日志
+```powershell
+git clone https://github.com/ShiinaSuki/StupidFaustLauncher.git
+Set-Location StupidFaustLauncher
+git lfs pull
+py -3.13 -m venv .venv
+.venv\Scripts\python.exe -m pip install -r requirements/native.txt
+cargo build --locked --release
+.venv\Scripts\python.exe main.py --gpui
 ```
 
-打包使用可视化构建工具：
-
-```bash
-python tools/build/build.py
-```
-
-更细的开发入口：
+角色图使用原版独立资源目录，云端清单通过构建参数单独提供。源码启动所需的素材位置、兼容模式、打包步骤与回归测试见 [桌面版文档](desktop/README.md)。Python 后端接口见 [本地服务文档](functions/launcher/README.md)。
 
 | 需求 | 文档 |
 |:---|:---|

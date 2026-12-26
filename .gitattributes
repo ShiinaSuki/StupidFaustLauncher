@@ -612,3 +612,8 @@
 *.ico filter=lfs diff=lfs merge=binary -text
 *.dat filter=lfs diff=lfs merge=binary -text
 
+
+# Keep native build inputs and README previews available in GitHub source archives.
+/desktop/art/*.png -filter -diff -merge -text
+/desktop/art/*.svg -filter diff merge text eol=lf
+/previews/native/*.png -filter -diff -merge -text
